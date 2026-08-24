@@ -62,112 +62,73 @@ if (themeToggle) {
    SCROLL REVEAL
 ========================================================= */
 
-document.addEventListener(
-    "DOMContentLoaded",
-    () => {
+document.addEventListener("DOMContentLoaded", () => {
 
-        const revealElements =
-            document.querySelectorAll(
-                "main section, " +
-                ".project-card, " +
-                ".skill-card, " +
-                ".code-card, " +
-                ".contact-card, " +
-                ".featured-project-card"
-            );
+    const revealElements = document.querySelectorAll(
+        "main section, " +
+        ".project-card, " +
+        ".skill-card, " +
+        ".code-card, " +
+        ".contact-card, " +
+        ".featured-project-card"
+    );
+
+    revealElements.forEach((element, index) => {
+
+        element.classList.add("reveal");
+
+        if (element.classList.contains("project-card")) {
+            const delay = (index % 4) + 1;
+            element.classList.add(`reveal-delay-${delay}`);
+        }
+
+    });
 
 
-        revealElements.forEach(
-            (element, index) => {
+    /* Sicherstellen, dass die Startseite nicht leer bleibt */
+    requestAnimationFrame(() => {
 
-                element.classList.add(
-                    "reveal"
-                );
+        revealElements.forEach((element) => {
+            element.classList.add("visible");
+        });
+
+    });
 
 
-                if (
-                    element.classList.contains(
-                        "project-card"
-                    )
-                ) {
+    /* Danach weiterhin normale Scroll-Animation */
+    if ("IntersectionObserver" in window) {
 
-                    const delay =
-                        (index % 4) + 1;
+        const revealObserver = new IntersectionObserver(
+            (entries) => {
 
-                    element.classList.add(
-                        `reveal-delay-${delay}`
-                    );
+                entries.forEach((entry) => {
 
-                }
+                    if (entry.isIntersecting) {
 
+                        entry.target.classList.add("visible");
+
+                        revealObserver.unobserve(
+                            entry.target
+                        );
+
+                    }
+
+                });
+
+            },
+            {
+                threshold: 0.05
             }
         );
 
 
-        if (
-            "IntersectionObserver"
-            in window
-        ) {
-
-            const revealObserver =
-                new IntersectionObserver(
-                    (entries) => {
-
-                        entries.forEach(
-                            (entry) => {
-
-                                if (
-                                    entry.isIntersecting
-                                ) {
-
-                                    entry.target.classList.add(
-                                        "visible"
-                                    );
-
-
-                                    revealObserver.unobserve(
-                                        entry.target
-                                    );
-
-                                }
-
-                            }
-                        );
-
-                    },
-                    {
-                        threshold: 0.15
-                    }
-                );
-
-
-            revealElements.forEach(
-                (element) => {
-
-                    revealObserver.observe(
-                        element
-                    );
-
-                }
-            );
-
-        }
-        else {
-
-            revealElements.forEach(
-                (element) => {
-
-                    element.classList.add(
-                        "visible"
-                    );
-
-                }
-            );
-
-        }
+        revealElements.forEach((element) => {
+            revealObserver.observe(element);
+        });
 
     }
-);
+
+});
 
 
 /* =========================================================
